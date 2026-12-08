@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ponto Facial · Instituto Salvatore</title>
+<style>
+  :root{ --marrom:#573835; --bege:#DAD3CB; --terracota:#B0866A; --branco:#fff; }
+  *{box-sizing:border-box}
+  body{ margin:0; font-family:"Yu Gothic UI","Segoe UI",system-ui,sans-serif; background:var(--bege); color:var(--marrom); }
+  header{ background:var(--marrom); color:var(--branco); padding:16px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+  header h1{font-size:20px; margin:0; font-weight:600; letter-spacing:.5px}
+  header .status{font-size:13px; opacity:.9}
+  .nuvem{font-size:12px; padding:3px 9px; border-radius:20px; background:#ffffff22}
+  .nuvem.on{background:#2e7d3288} .nuvem.off{background:#b71c1c88}
+  nav{display:flex; gap:4px; background:#fff; padding:6px; flex-wrap:wrap}
+  nav button{ flex:1; min-width:120px; border:0; padding:12px; cursor:pointer; font-size:15px; background:transparent; color:var(--marrom); border-radius:8px; font-family:inherit; }
+  nav button.ativo{background:var(--terracota); color:#fff; font-weight:600}
+  main{max-width:900px; margin:0 auto; padding:20px}
+  .tela{display:none} .tela.ativa{display:block}
+  .card{background:#fff; border-radius:14px; padding:20px; margin-bottom:18px; box-shadow:0 2px 10px rgba(87,56,53,.08)}
+  video{width:100%; max-width:420px; border-radius:14px; background:#000; display:block}
+  .cam-wrap{position:relative; max-width:420px; margin:0 auto}
+  label{display:block; font-size:14px; margin:12px 0 4px; font-weight:600}
+  input,select{ width:100%; padding:11px; border:1px solid var(--bege); border-radius:10px; font-size:15px; font-family:inherit; color:var(--marrom); }
+  button.acao{ background:var(--marrom); color:#fff; border:0; padding:13px 18px; border-radius:10px; font-size:15px; cursor:pointer; font-family:inherit; margin-top:14px; width:100%; }
+  button.mini{background:transparent;color:var(--terracota);border:1px solid var(--terracota); padding:7px 12px;border-radius:8px;cursor:pointer;font-size:13px;font-family:inherit;width:auto;margin:0}
+  .aviso{text-align:center; font-size:26px; font-weight:700; min-height:40px; margin:14px 0}
+  .aviso.ok{color:#2e7d32} .aviso.erro{color:#b71c1c}
+  table{width:100%; border-collapse:collapse; font-size:14px}
+  th,td{padding:9px 8px; text-align:left; border-bottom:1px solid var(--bege)}
+  th{background:var(--marrom); color:#fff; font-weight:600}
+  tr:nth-child(even) td{background:#faf8f6}
+  .pill{display:inline-block; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:600; color:#fff}
+  .pill.ent{background:#2e7d32} .pill.sai{background:#b0866a}
+  .vazio{text-align:center; color:#9c8b86; padding:24px}
+  .linha{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+  .linha > *{flex:1}
+  .lista-func{list-style:none; padding:0; margin:0}
+  .lista-func li{display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--bege)}
+  .lista-func .nome{flex:1; font-weight:600}
+  small.dica{display:block; color:#9c8b86; font-size:12.5px; margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Ponto Facial · Instituto Salvatore</h1>
+  <span><span class="nuvem off" id="nuvem">nuvem: …</span> <span class="status" id="status">carregando…</span></span>
+</header>
+
+<nav>
+  <button data-tela="ponto" class="ativo">📷 Bater ponto</button>
+  <button data-tela="cadastro">➕ Cadastrar funcionário</button>
+  <button data-tela="registros">📋 Registros</button>
+  <button data-tela="config">⚙️ Ligar planilha</button>
+</nav>
+
+<main>
+  <!-- PONTO -->
+  <section class="tela ativa" id="tela-ponto">
+    <div class="card">
+      <div class="cam-wrap"><video id="vid-ponto" autoplay muted playsinline></video></div>
+      <div class="aviso" id="aviso-ponto">Olhe para a câmera…</div>
+      <small class="dica" style="text-align:center">Chegou = <b>entrada</b>. Mostrou o rosto de novo mais tarde = <b>saída</b>.</small>
+    </div>
+  </section>
+
+  <!-- CADASTRO -->
+  <section class="tela" id="tela-cadastro">
+    <div class="card">
+      <h3 style="margin-top:0">Novo funcionário</h3>
+      <div class="cam-wrap"><video id="vid-cad" autoplay muted playsinline></video></div>
+      <label>Nome</label><input id="cad-nome" placeholder="Ex: Maria Silva">
+      <label>Cargo</label><input id="cad-cargo" placeholder="Ex: Atendente">
+      <button class="acao" id="btn-cadastrar">📸 Tirar foto e cadastrar</button>
+      <div class="aviso" id="aviso-cad" style="font-size:18px"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Funcionários cadastrados</h3>
+      <ul class="lista-func" id="lista-func"></ul>
+    </div>
+  </section>
+
+  <!-- REGISTROS -->
+  <section class="tela" id="tela-registros">
+    <div class="card">
+      <div class="linha" style="margin-bottom:12px">
+        <div><label style="margin:0">Mês</label><input type="month" id="filtro-mes"></div>
+        <div style="flex:0; display:flex; gap:8px; align-items:flex-end">
+          <button class="mini" id="btn-puxar">🔄 Puxar da planilha</button>
+          <button class="mini" id="btn-exportar">⬇️ Exportar</button>
+        </div>
+      </div>
+      <table><thead><tr><th>Data</th><th>Funcionário</th><th>Tipo</th><th>Hora</th></tr></thead>
+        <tbody id="tbody-reg"></tbody></table>
+      <div class="vazio" id="vazio-reg">Nenhum registro ainda.</div>
+    </div>
+  </section>
+
+  <!-- CONFIG -->
+  <section class="tela" id="tela-config">
+    <div class="card">
+      <h3 style="margin-top:0">Ligar a planilha Google</h3>
+      <p style="font-size:14px; line-height:1.5">Cole aqui o <b>endereço (URL)</b> que o passo a passo gerou. É o que faz os pontos caírem na sua planilha. Faça isso em cada computador.</p>
+      <label>Endereço da planilha (termina em /exec)</label>
+      <input id="cfg-url" placeholder="https://script.google.com/.../exec">
+      <button class="acao" id="btn-salvar-url">Salvar e conectar</button>
+      <div class="aviso" id="aviso-cfg" style="font-size:16px"></div>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js"></script>
+<script>
+const MODELOS = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model";
+const LIMIAR = 0.52;
+const COOLDOWN = 15000;
+
+const $ = s => document.querySelector(s);
+const statusEl = $("#status");
+const nuvemEl = $("#nuvem");
+
+let API_URL = localStorage.getItem("pf.url") || "";
+let funcionarios = JSON.parse(localStorage.getItem("pf.func") || "[]");
+let registros    = JSON.parse(localStorage.getItem("pf.reg")  || "[]");
+let matcher = null, prontoIA = false;
+const ultimoReconhecido = {};
+
+function salvarFuncLocal(){ localStorage.setItem("pf.func", JSON.stringify(funcionarios)); montarMatcher(); }
+function salvarRegLocal(){ localStorage.setItem("pf.reg", JSON.stringify(registros)); }
+
+function montarMatcher(){
+  if(!funcionarios.length){ matcher = null; return; }
+  matcher = new faceapi.FaceMatcher(
+    funcionarios.map(f => new faceapi.LabeledFaceDescriptors(f.nome, [new Float32Array(f.descriptor)])), LIMIAR);
+}
+function marcaNuvem(){
+  if(!API_URL){ nuvemEl.className="nuvem off"; nuvemEl.textContent="nuvem: não ligada"; }
+  else { nuvemEl.className="nuvem on"; nuvemEl.textContent="nuvem: ligada"; }
+}
+
+// ---- comunicação com a planilha (Google Apps Script) ----
+function jsonp(params){            // leitura (GET) — contorna bloqueio do navegador
+  return new Promise((res, rej)=>{
+    if(!API_URL) return rej("sem url");
+    const cb = "cb"+Math.random().toString(36).slice(2);
+    window[cb] = d => { res(d); delete window[cb]; sc.remove(); };
+    const sc = document.createElement("script");
+    sc.src = API_URL + "?callback=" + cb + "&" + params;
+    sc.onerror = ()=>{ rej("falhou"); sc.remove(); };
+    document.body.appendChild(sc);
+    setTimeout(()=>{ if(window[cb]){ delete window[cb]; sc.remove(); rej("tempo"); } }, 12000);
+  });
+}
+function enviar(obj){              // escrita (POST) — dispara e segue
+  if(!API_URL) return;
+  fetch(API_URL, {method:"POST", mode:"no-cors",
+    headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(obj)}).catch(()=>{});
+}
+
+async function sincronizarFuncionarios(){
+  try{
+    const d = await jsonp("acao=funcionarios");
+    if(d && Array.isArray(d.funcionarios)){
+      funcionarios = d.funcionarios;
+      salvarFuncLocal();
+      renderFuncionarios();
+    }
+  }catch(e){ /* usa o que tem salvo local */ }
+}
+
+// ---- abas ----
+document.querySelectorAll("nav button").forEach(b=>{
+  b.onclick = ()=>{
+    document.querySelectorAll("nav button").forEach(x=>x.classList.remove("ativo"));
+    document.querySelectorAll(".tela").forEach(x=>x.classList.remove("ativa"));
+    b.classList.add("ativo");
+    $("#tela-"+b.dataset.tela).classList.add("ativa");
+    if(b.dataset.tela==="registros") renderRegistros();
+    if(b.dataset.tela==="cadastro") renderFuncionarios();
+  };
+});
+
+// ---- câmera ----
+async function abrirCamera(video){
+  try{ video.srcObject = await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}}); return true; }
+  catch(e){ statusEl.textContent="permita o acesso à câmera"; return false; }
+}
+const opts = () => new faceapi.TinyFaceDetectorOptions({inputSize:320, scoreThreshold:0.5});
+const detectar = v => faceapi.detectSingleFace(v, opts()).withFaceLandmarks().withFaceDescriptor();
+
+// ---- carregar ----
+async function iniciar(){
+  marcaNuvem();
+  try{
+    await faceapi.nets.tinyFaceDetector.loadFromUri(MODELOS);
+    await faceapi.nets.faceLandmark68Net.loadFromUri(MODELOS);
+    await faceapi.nets.faceRecognitionNet.loadFromUri(MODELOS);
+    prontoIA = true; statusEl.textContent = "pronto ✓";
+    montarMatcher();
+    await sincronizarFuncionarios();
+    await abrirCamera($("#vid-ponto"));
+    await abrirCamera($("#vid-cad"));
+    loopPonto();
+  }catch(e){ statusEl.textContent="erro ao carregar (confira a internet)"; console.error(e); }
+}
+
+// ---- loop do ponto ----
+let travado = false;
+function loopPonto(){
+  const video = $("#vid-ponto");
+  setInterval(async ()=>{
+    if(!prontoIA || travado || !$("#tela-ponto").classList.contains("ativa") || video.readyState<2) return;
+    if(!matcher){ setAviso("#aviso-ponto","Cadastre os funcionários primeiro","erro"); return; }
+    travado = true;
+    try{
+      const r = await detectar(video);
+      if(r){
+        const m = matcher.findBestMatch(r.descriptor);
+        if(m.label!=="unknown") registrarPonto(m.label);
+        else setAviso("#aviso-ponto","Rosto não reconhecido","erro");
+      }
+    }catch(e){}
+    travado = false;
+  }, 900);
+}
+
+function registrarPonto(nome){
+  const agora = Date.now();
+  if(ultimoReconhecido[nome] && agora-ultimoReconhecido[nome] < COOLDOWN) return;
+  ultimoReconhecido[nome] = agora;
+  const d = new Date(), hoje = d.toISOString().slice(0,10);
+  const doDia = registros.filter(x=>x.nome===nome && x.data===hoje);
+  const tipo = (doDia.length && doDia[doDia.length-1].tipo==="entrada") ? "saida" : "entrada";
+  const reg = {nome, data:hoje, tipo, hora:d.toTimeString().slice(0,5), ts:agora};
+  registros.push(reg); salvarRegLocal();
+  enviar({acao:"ponto", ...reg});
+  setAviso("#aviso-ponto", `${tipo==="entrada"?"✓ Entrada":"✓ Saída"} · ${nome}`, "ok");
+}
+
+function setAviso(sel, txt, tipo){ const el=$(sel); el.textContent=txt; el.className="aviso "+(tipo||""); }
+
+// ---- cadastro ----
+$("#btn-cadastrar").onclick = async ()=>{
+  const nome = $("#cad-nome").value.trim(), cargo = $("#cad-cargo").value.trim();
+  if(!nome){ setAviso("#aviso-cad","Digite o nome","erro"); return; }
+  if(!prontoIA){ setAviso("#aviso-cad","Aguarde carregar","erro"); return; }
+  setAviso("#aviso-cad","Processando foto…","");
+  const r = await detectar($("#vid-cad"));
+  if(!r){ setAviso("#aviso-cad","Não achei um rosto — chegue mais perto","erro"); return; }
+  const desc = Array.from(r.descriptor);
+  funcionarios.push({nome, cargo, descriptor:desc}); salvarFuncLocal();
+  enviar({acao:"cadastrar", nome, cargo, descriptor:desc});
+  $("#cad-nome").value=""; $("#cad-cargo").value="";
+  setAviso("#aviso-cad", `✓ ${nome} cadastrado(a)!`, "ok");
+  renderFuncionarios();
+};
+
+function renderFuncionarios(){
+  const ul = $("#lista-func"); ul.innerHTML="";
+  if(!funcionarios.length){ ul.innerHTML='<div class="vazio">Ninguém cadastrado ainda.</div>'; return; }
+  funcionarios.forEach((f,i)=>{
+    const li=document.createElement("li");
+    li.innerHTML = `<span class="nome">${f.nome}</span>
+      <span style="color:#9c8b86;font-size:13px">${f.cargo||""}</span>
+      <button class="mini" style="border-color:#b71c1c;color:#b71c1c">Remover</button>`;
+    li.querySelector("button").onclick = ()=>{
+      if(confirm(`Remover ${f.nome}?`)){
+        enviar({acao:"remover", nome:f.nome});
+        funcionarios.splice(i,1); salvarFuncLocal(); renderFuncionarios();
+      }
+    };
+    ul.appendChild(li);
+  });
+}
+
+// ---- registros ----
+function renderRegistros(){
+  const mes = $("#filtro-mes").value, tb = $("#tbody-reg"); tb.innerHTML="";
+  let lista = registros.slice().sort((a,b)=>b.ts-a.ts);
+  if(mes) lista = lista.filter(r=>r.data.startsWith(mes));
+  $("#vazio-reg").style.display = lista.length ? "none":"block";
+  lista.forEach(r=>{
+    const [a,m,dia]=r.data.split("-");
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td>${dia}/${m}/${a}</td><td>${r.nome}</td>
+      <td><span class="pill ${r.tipo==="entrada"?"ent":"sai"}">${r.tipo}</span></td><td>${r.hora}</td>`;
+    tb.appendChild(tr);
+  });
+}
+$("#filtro-mes").onchange = renderRegistros;
+
+$("#btn-puxar").onclick = async ()=>{
+  if(!API_URL){ alert("Ligue a planilha primeiro (aba ⚙️)."); return; }
+  try{
+    const d = await jsonp("acao=registros");
+    if(d && Array.isArray(d.registros)){ registros = d.registros; salvarRegLocal(); renderRegistros(); }
+  }catch(e){ alert("Não consegui puxar da planilha."); }
+};
+
+$("#btn-exportar").onclick = ()=>{
+  if(!registros.length){ alert("Nada pra exportar."); return; }
+  let lista = registros.slice().sort((a,b)=>a.ts-b.ts);
+  const mes = $("#filtro-mes").value; if(mes) lista=lista.filter(r=>r.data.startsWith(mes));
+  let csv="Data;Funcionario;Tipo;Hora\n";
+  lista.forEach(r=>{ const [a,m,dia]=r.data.split("-"); csv+=`${dia}/${m}/${a};${r.nome};${r.tipo};${r.hora}\n`; });
+  const blob=new Blob(["﻿"+csv],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download=`ponto-${mes||"todos"}.csv`; a.click();
+};
+
+// ---- config ----
+$("#cfg-url").value = API_URL;
+$("#btn-salvar-url").onclick = async ()=>{
+  const u = $("#cfg-url").value.trim();
+  if(!/^https:\/\/script\.google\.com\/.*\/exec$/.test(u)){
+    setAviso("#aviso-cfg","Endereço inválido — tem que terminar em /exec","erro"); return;
+  }
+  API_URL = u; localStorage.setItem("pf.url", u); marcaNuvem();
+  setAviso("#aviso-cfg","Testando conexão…","");
+  try{ await sincronizarFuncionarios(); setAviso("#aviso-cfg","✓ Planilha conectada!","ok"); }
+  catch(e){ setAviso("#aviso-cfg","Salvei, mas não respondeu. Confira o endereço.","erro"); }
+};
+
+iniciar();
+</script>
+</body>
+</html>
